@@ -8,6 +8,17 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
+    <!-- relation entre les tabeaux -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.5"> 
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+
+    <!-- package pour la base de donnee --> 
+    <PackageReference Include="Npgsql" Version="10.0.2" />
+    <!-- package pour la base de donnee --> 
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.1" />
+    
   </ItemGroup>
 
 </Project>

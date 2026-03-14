@@ -1,3 +1,4 @@
+using api.dto;
 using api.entities;
 using api.repositoties;
 using Microsoft.AspNetCore.Mvc;
@@ -8,50 +9,65 @@ namespace api.controllers
     [Route("api/[controller]")]
     public class UserController : ControllerBase
     {
-        private readonly UserRepository _userRepository;
+        private readonly IUserRepository _userRepository;
 
-        public UserController()
+        public UserController(IUserRepository userRepository)
         {
-            _userRepository = new UserRepository();
+            _userRepository = userRepository;
         }
 
         [HttpGet]
-        public ActionResult<IEnumerable<AppUser>> GetUsers()
+        public async Task<ActionResult<IEnumerable<AppUser>>> GetUsers()
         {
-            var users = _userRepository.GetUsers();
+            var users = await _userRepository.GetUsers();
             return Ok(users);
         }
 
         [HttpGet("{id}")]
-        public ActionResult<AppUser> GetUser(int id)
+        public async Task<ActionResult<AppUser>> GetUser(int id)
         {
-            var user = _userRepository.GetUser(id);
+            var user = await _userRepository.GetUser(id);
             if (user == null)
             {
                 return NotFound();
             }
             return Ok(user);
-        }  
+        }
 
         [HttpPost]
-        public ActionResult<AppUser> AddUser(AppUser user)
+        public async Task<ActionResult<AppUser>> AddUser([FromBody] AppUserDto userDto)
         {
-            var addedUser = _userRepository.AddUser(user);
+            var user = new AppUser
+            {
+                UserName = userDto.UserName,
+                Email = userDto.Email
+            };
+            var addedUser = await _userRepository.AddUser(user);
             return Ok(addedUser);
-        }    
+        }
 
         [HttpPut]
-        public ActionResult<AppUser> UpdateUser(AppUser user)
+        public async Task<ActionResult<AppUser>> UpdateUser([FromBody] AppUserDto userDto)
         {
-            _userRepository.UpdateUser(user);
+            if (userDto.Id == 0)
+            {
+                return BadRequest("User id is required");
+            }
+            var user = new AppUser
+            {
+                Id = userDto.Id,
+                UserName = userDto.UserName,
+                Email = userDto.Email
+            };
+            await _userRepository.UpdateUser(user);
             return Ok(user);
-        }   
+        }
 
         [HttpDelete("{id}")]
-        public ActionResult<AppUser> DeleteUser(int id)
+        public async Task<ActionResult<AppUser>> DeleteUser(int id)
         {
-            _userRepository.DeleteUser(id);
+            await _userRepository.DeleteUser(id);
             return Ok();
-        }   
+        }
     }
 }

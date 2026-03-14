@@ -1,57 +1,56 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using api.data;
 using api.entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace api.repositoties
 {
-    public class UserRepository
+    public class UserRepository(ApplicationContext context) : IUserRepository
     {
-        // CRUD operations create read update delete
-        // declare a list of users
-        private static readonly List<AppUser> _users = new List<AppUser>
-        {
-            new AppUser { Id = 1, UserName = "kousay", Email = "Kousay@gmail.com" },
-            new AppUser { Id = 2, UserName = "siwar", Email = "siwar@gmail.com" }
-        };
+
         // get all users
-        public List<AppUser> GetUsers()
+        public async Task<List<AppUser>> GetUsers()
         {
-            return _users;
+            return await context.Users.ToListAsync();
         }
         // get user by id
-        public AppUser GetUser(int id)
+        public async Task<AppUser?> GetUser(int id)
         {
-            return _users.FirstOrDefault(x => x.Id == id);
+            return await context.Users.FirstOrDefaultAsync(x => x.Id == id);
         }
         // get user by username
-        public AppUser GetUser(string username)
+        public async Task<AppUser?> GetUser(string username)
         {
-            return _users.FirstOrDefault(x => x.UserName == username);
+            return await context.Users.FirstOrDefaultAsync(x => x.UserName == username);
         }
         // add user
-        public AppUser AddUser(AppUser user)
+        public async Task<AppUser> AddUser(AppUser user)
         {
-            _users.Add(user);
+            context.Users.Add(user);
+            await context.SaveChangesAsync();
             return user;
         }
         // update user
-        public void UpdateUser(AppUser user)
+        public async Task<AppUser?> UpdateUser(AppUser user)
         {
-            var existingUser = _users.FirstOrDefault(x => x.Id == user.Id);
+            var existingUser = await context.Users.FirstOrDefaultAsync(x => x.Id == user.Id);
             if (existingUser != null)
             {
                 existingUser.UserName = user.UserName;
                 existingUser.Email = user.Email;
+                await context.SaveChangesAsync();
+                return existingUser;
             }
+            return null;
+
+
         }
-        public void DeleteUser(int id)
+        public async Task DeleteUser(int id)
         {
-            var user = _users.FirstOrDefault(x => x.Id == id);
+            var user = await context.Users.FirstOrDefaultAsync(x => x.Id == id);
             if (user != null)
             {
-                _users.Remove(user);
+                context.Users.Remove(user);
+                await context.SaveChangesAsync();
             }
         }
     }
